@@ -1,32 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Block } from '../types';
 import { useCourse } from '../lib/course-context';
-import { lessonDone, lessonKey, recordBoss, getState } from '../lib/store';
+import { getState, recordBoss } from '../lib/store';
+import { pickBossQuestions } from '../lib/boss';
+import type { BossQuestion } from '../lib/boss';
 import { Rich, shuffle } from '../lib/rich';
 import { CodeBlock } from '../components/Code';
 import { cheer, oops } from '../lib/phrases';
 
-type QuizB = Extract<Block, { t: 'quiz' }>;
-interface Q { b: QuizB; tag: string }
-
 export default function BossPage() {
   const c = useCourse();
-  const [round, setRound] = useState(0);
-  const { qs, fromStudied } = useMemo(() => {
-    void round;
-    const pool: (Q & { done: boolean })[] = [];
-    const st = getState();
-    c.worlds.forEach(w => w.lessons.forEach(l => l.blocks.forEach(b => {
-      if (b.t === 'quiz') pool.push({ b, tag: `${w.emoji} ${l.title}`, done: lessonDone(st, c.id, lessonKey(w, l)) });
-    })));
-    const done = pool.filter(p => p.done);
-    return { qs: shuffle(done.length >= 10 ? done : pool).slice(0, 10) as Q[], fromStudied: done.length >= 10 };
-  }, [c, round]);
-  return <Battle key={round} qs={qs} fromStudied={fromStudied} onAgain={() => setRound(r => r + 1)} courseId={c.id} />;
+  const draw = (id: number) => ({ id, ...pickBossQuestions(c, getState()) });
+  const [battle, setBattle] = useState(() => draw(0));
+  return <Battle key={battle.id} qs={battle.qs} fromStudied={battle.fromStudied} onAgain={() => setBattle(b => draw(b.id + 1))} courseId={c.id} />;
 }
 
-function Battle({ qs, fromStudied, onAgain, courseId }: { qs: Q[]; fromStudied: boolean; onAgain: () => void; courseId: string }) {
+function Battle({ qs, fromStudied, onAgain, courseId }: { qs: BossQuestion[]; fromStudied: boolean; onAgain: () => void; courseId: string }) {
   const [idx, setIdx] = useState(0); const [hearts, setHearts] = useState(3); const [score, setScore] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null); const [result, setResult] = useState<number | null>(null);
   const q = qs[idx]; const finished = idx >= qs.length || hearts <= 0;
