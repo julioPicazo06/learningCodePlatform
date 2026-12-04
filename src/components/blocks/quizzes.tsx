@@ -1,21 +1,12 @@
-import { useRef, useState } from 'react';
-import type { Block } from '../../types';
+import { useState } from 'react';
 import { Rich, shuffle } from '../../lib/rich';
 import { CodeBlock, Tokens } from '../Code';
-import { useLesson } from '../../lib/course-context';
-import { oops } from '../../lib/phrases';
-
-type P<T extends Block['t']> = { b: Extract<Block, { t: T }>; i: number };
-const useShell = (i: number) => { const L = useLesson(); return { L, cls: 'block' + (L.isDone(i) ? ' done' : '') }; };
+import { useAttempts, useChoice } from './shell';
+import type { BlockProps as P } from './shell';
 
 export function Quiz({ b, i }: P<'quiz'>) {
-  const { L, cls } = useShell(i);
+  const { cls, bad, solved, choose } = useChoice(i, b.ans);
   const [order] = useState(() => shuffle(b.opts.map((_, k) => k)));
-  const [bad, setBad] = useState<number[]>([]); const [solved, setSolved] = useState<number | null>(null); const tries = useRef(0);
-  const pick = (k: number) => {
-    if (solved !== null || bad.includes(k)) return;
-    if (k === b.ans) { setSolved(k); L.complete(i, tries.current === 0); } else { tries.current++; setBad(a => [...a, k]); oops(); }
-  };
   return (
     <div className={cls}>
       <span className="tag">🎯 Reto</span>
@@ -23,7 +14,7 @@ export function Quiz({ b, i }: P<'quiz'>) {
       {b.code && <CodeBlock code={b.code} title="Código" compact />}
       <div className="opts">
         {order.map(k => (
-          <button key={k} className={`opt${solved === k ? ' ok' : ''}${bad.includes(k) ? ' bad lock' : ''}${solved !== null ? ' lock' : ''}`} onClick={() => pick(k)}><Rich s={b.opts[k]} /></button>
+          <button key={k} className={`opt${solved === k ? ' ok' : ''}${bad.includes(k) ? ' bad lock' : ''}${solved !== null ? ' lock' : ''}`} onClick={() => choose(k)}><Rich s={b.opts[k]} /></button>
         ))}
       </div>
       <div className={`why${solved !== null ? ' show' : ''}`}><b>¿Por qué?</b> <Rich s={b.why ?? ''} /></div>
@@ -32,13 +23,8 @@ export function Quiz({ b, i }: P<'quiz'>) {
 }
 
 export function Cmp({ b, i }: P<'cmp'>) {
-  const { L, cls } = useShell(i);
+  const { cls, bad, solved, choose } = useChoice<'a' | 'b'>(i, b.ans);
   const [opts] = useState(() => shuffle([{ k: 'a' as const, c: b.a }, { k: 'b' as const, c: b.b }]));
-  const [bad, setBad] = useState<string[]>([]); const [solved, setSolved] = useState<string | null>(null); const tries = useRef(0);
-  const choose = (k: 'a' | 'b') => {
-    if (solved || bad.includes(k)) return;
-    if (k === b.ans) { setSolved(k); L.complete(i, tries.current === 0); } else { tries.current++; setBad(a => [...a, k]); oops(); }
-  };
   return (
     <div className={cls}>
       <span className="tag">🔍 Code review</span>
@@ -57,13 +43,13 @@ export function Cmp({ b, i }: P<'cmp'>) {
 }
 
 export function Bug({ b, i }: P<'bug'>) {
-  const { L, cls } = useShell(i);
+  const { cls, succeed, fail } = useAttempts(i);
   const lines = Array.isArray(b.line) ? b.line : [b.line];
-  const [bad, setBad] = useState<number[]>([]); const [ok, setOk] = useState<number | null>(null); const tries = useRef(0);
+  const [bad, setBad] = useState<number[]>([]); const [ok, setOk] = useState<number | null>(null);
   const click = (n: number) => {
     if (ok !== null) return;
-    if (lines.includes(n)) { setOk(n); L.complete(i, tries.current === 0); }
-    else { tries.current++; setBad(a => [...a, n]); oops(); setTimeout(() => setBad(a => a.filter(x => x !== n)), 500); }
+    if (lines.includes(n)) { setOk(n); succeed(); }
+    else { fail(); setBad(a => [...a, n]); setTimeout(() => setBad(a => a.filter(x => x !== n)), 500); }
   };
   return (
     <div className={cls}>
