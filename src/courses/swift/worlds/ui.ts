@@ -43,7 +43,7 @@ struct Vista: View {
     }
 }
 `, ['HStack', 'ZStack', 'List']),
-    ], 0),
+    ]),
 
     L('estado', 'Estado en SwiftUI: la UI es función del estado', [
       T('<p>En SwiftUI <b>la UI es una función del estado</b>: cuando el estado cambia, SwiftUI vuelve a evaluar el <code>body</code>. Prueba qué pasa con una variable normal vs <code>@State</code>:</p>'),
@@ -78,7 +78,7 @@ struct Tienda: View {
         ['`@Environment`', 'Dato compartido en un árbol de vistas'],
       ]),
       Q('¿Qué hace el `$` en `$cuenta`?', ['Convierte a String', 'Crea un `Binding` (acceso de lectura/escritura al estado)', 'Marca la variable como privada', 'Es interpolación'], 1, '`$cuenta` es el *projected value* de `@State`: un `Binding<Int>`.'),
-    ], 0),
+    ]),
 
     L('uikit', 'UIKit esencial: el ciclo de vida del ViewController', [
       T('<p><b>UIKit</b> sigue siendo la base de millones de apps y de arquitecturas como MVC o VIPER. Un <code>UIViewController</code> maneja una pantalla y tiene un <b>ciclo de vida</b> que debes conocer.</p>'),
@@ -111,7 +111,7 @@ final class PerfilViewController: UIViewController {
 }
 `, 'PerfilViewController.swift'),
       Q('¿Dónde conviene crear y configurar las subvistas una sola vez?', ['`viewDidAppear`', '`viewDidLoad`', '`deinit`', '`viewWillDisappear`'], 1, '`viewDidLoad` se llama una vez, cuando la vista está cargada en memoria.'),
-    ], 0),
+    ]),
 
     L('navegacion', 'Listas y navegación', [
       T('<p>Con <code>List</code> muestras colecciones (como un <code>UITableView</code>), y con <code>NavigationStack</code> + <code>NavigationLink</code> navegas entre pantallas. Los elementos deben ser <code>Identifiable</code>.</p>'),
@@ -144,7 +144,7 @@ struct ListaView: View {
 }
 `, ['NavigationController', 'TabView', 'Sheet']),
       Q('¿Qué protocolo necesita un elemento para usarse en `List(items)` sin `id:`?', ['`Codable`', '`Identifiable`', '`Equatable`', '`Sendable`'], 1, '`Identifiable` aporta un `id` estable para que SwiftUI sepa qué fila es cuál.'),
-    ], 0),
+    ]),
 
     L('persistencia', 'Persistencia: dónde guardar los datos', [
       T('<p>Según el tipo de dato elige el almacén correcto. <b>SwiftData</b> (iOS 17+) es la forma moderna de persistir modelos; Core Data sigue siendo muy usado.</p>'),
@@ -175,7 +175,7 @@ struct TareasView: View {
 }
 `, 'SwiftData.swift'),
       Q('¿Dónde guardarías un token de sesión?', ['`UserDefaults`', 'En una variable global', '`Keychain`', 'En un archivo de texto'], 2, 'UserDefaults no está cifrado. El Keychain está diseñado para secretos.'),
-    ], 0),
+    ]),
   ],
 };
 

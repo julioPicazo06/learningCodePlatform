@@ -24,7 +24,7 @@ const world: World = {
         'Añade `SwiftLint` por SPM o Homebrew (opcional, recomendado)',
         'Haz tu primer commit en git con un `.gitignore` de Xcode',
       ]),
-    ], 0),
+    ]),
 
     L('p-dominio', 'Misión 2 · Dominio y datos', [
       T('<p>Primero lo estable: <b>entidades, casos de uso y contrato del repositorio</b>. Nada de UIKit, SwiftUI ni URLSession aquí.</p>'),
@@ -71,7 +71,7 @@ struct CrearTareaUseCase {
         'Escribe 3 tests de `AlternarTareaUseCase` con un repo falso',
         'Reemplaza el repo en memoria por una implementación con **SwiftData**',
       ]),
-    ], 0),
+    ]),
 
     L('p-ui', 'Misión 3 · Presentación MMVC', [
       T('<p>Ahora la capa visual con <b>MMVC</b>: el <b>Controller</b> orquesta UseCases, genera <b>ModelViews</b> y la <b>View</b> solo pinta y reporta eventos.</p>'),
@@ -132,7 +132,7 @@ final class TareasController {
         'Ensambla todo en un *composition root* (`App`) inyectando el repositorio',
         'Añade un botón para crear tareas y swipe para borrar',
       ]),
-    ], 0),
+    ]),
 
     L('p-release', 'Misión 4 · Tests, calidad y release', [
       T('<p>Un proyecto profesional se entrega <b>probado, medido y empaquetado</b>. Cierra el ciclo:</p>'),
@@ -159,7 +159,7 @@ final class TareasControllerTests: XCTestCase {
         'Sube un build a TestFlight y pruébalo en tu dispositivo',
       ]),
       TIP('🎓 Al completar esta misión ya has recorrido todo el camino: de `let` a una app con arquitectura profesional. Ahora publícala, enséñala y sigue iterando.'),
-    ], 0),
+    ]),
   ],
 };
 

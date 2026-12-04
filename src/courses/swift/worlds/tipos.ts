@@ -27,7 +27,7 @@ j2.nombre = "Luis"   // j1.nombre también es "Luis"
 `, 'ValorVsReferencia.swift'),
       TIP('Apple recomienda: <b>empieza con <code>struct</code></b>. Usa <code>class</code> cuando necesites identidad compartida, herencia, interoperar con Objective-C/UIKit o tener <code>deinit</code>.'),
       Q('¿Cuál es la mejor opción para modelar un `Usuario` (id, nombre, email) que viene de una API?', ['`class`, porque es más potente', '`struct`, es un dato simple por valor', '`enum`', 'Un `Dictionary`'], 1, 'Son datos sin identidad compartida: un `struct` (idealmente `Codable` y `Equatable`) es lo más seguro, rápido y testeable.'),
-    ], 0),
+    ]),
 
     L('enums', 'Enums con valores asociados', [
       T('<p>Los enums de Swift no son simples listas de constantes: cada caso puede <b>cargar datos</b> (valores asociados) y tener métodos. Son perfectos para modelar <b>estados</b>.</p>'),
@@ -70,7 +70,7 @@ case .ok([[let]] n): print(n)
 case .error(let m): print(m)
 }
 `, ['var', 'val', 'in']),
-    ], 0),
+    ]),
 
     L('protocolos', 'Protocolos y extensiones', [
       T('<p>Un <b>protocolo</b> define un <i>contrato</i> (propiedades y métodos) sin implementarlo. Cualquier struct, class o enum puede adoptarlo. Con <b>extensiones</b> añades funcionalidad a tipos existentes (¡incluso a <code>Int</code> o <code>String</code>!) y das <b>implementaciones por defecto</b>.</p><p>Esto es <b>programación orientada a protocolos</b>, el corazón de Swift y de la inyección de dependencias.</p>'),
@@ -100,7 +100,7 @@ extension String {
         ['`Comparable`', 'Permite ordenar con < y >'],
       ]),
       Q('¿Para qué sirve programar contra un protocolo en vez de un tipo concreto?', ['Para que el código compile más rápido', 'Para poder sustituir implementaciones (mocks en tests, otra API…)', 'Para evitar usar structs', 'Es solo una convención de estilo'], 1, 'Dependiendo de la abstracción (protocolo) y no del tipo concreto, puedes inyectar un servicio real o falso. ¡Base de la arquitectura limpia!'),
-    ], 0),
+    ]),
 
     L('genericos', 'Genéricos: código que sirve para cualquier tipo', [
       T('<p>Los <b>genéricos</b> permiten escribir funciones y tipos reutilizables sin perder seguridad de tipos. <code>Array&lt;Int&gt;</code>, <code>Optional&lt;String&gt;</code>, <code>Result&lt;Success, Failure&gt;</code> son genéricos.</p>'),
@@ -126,7 +126,7 @@ func mayor<T: Comparable>(_ a: T, _ b: T) -> T { a > b ? a : b }
 func repetir[[<T>]](_ x: T) -> T { x }
 `, ['(T)', '[T]', '<Any>']),
       Q('¿Qué hace `T: Comparable` en `func mayor<T: Comparable>`?', ['Obliga a que T sea un Int', 'Restringe T a tipos que se puedan comparar con < y >', 'Hace que T sea opcional', 'Convierte T en clase'], 1, 'Es una restricción de tipo: solo se aceptan tipos que cumplan `Comparable`.'),
-    ], 0),
+    ]),
 
     L('errores', 'Manejo de errores: throws, try, catch, Result', [
       T('<p>En Swift los errores son <b>valores</b> que adoptan el protocolo <code>Error</code> (casi siempre un <code>enum</code>). Una función que puede fallar se marca con <code>throws</code> y se llama con <code>try</code>.</p>'),
@@ -162,7 +162,7 @@ let r  = Result { try login(user: "a", pass: "1") } // Result<String, Error>
         '}',
       ]),
       Q('¿Qué tipo tiene `try? cargar()` si `cargar()` devuelve `String`?', ['`String`', '`String?`', '`Result<String, Error>`', '`Void`'], 1, '`try?` convierte el error en `nil`: el resultado es un opcional.'),
-    ], 0),
+    ]),
   ],
 };
 

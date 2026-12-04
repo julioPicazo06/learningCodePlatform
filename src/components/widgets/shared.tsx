@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CodeBlock } from '../Code';
 import { Rich } from '../../lib/rich';
+import { buildOrder, moduleViolations } from '../../lib/modules-graph';
+import type { Edge } from '../../lib/modules-graph';
 import { byLang, Seg, Slider, WTitle } from './ui';
 import type { WidgetProps } from './ui';
 
@@ -97,7 +99,7 @@ export function StateUIW({ lang }: WidgetProps) {
   const c = byLang(lang, {
     swift: { a: '@State var cuenta', b: 'var cuenta (normal)', verb: 'body re-evaluado', hit: 'body', code: `struct MiVista: View {\n    ${useState_ ? '@State ' : ''}var cuenta = 0\n    var body: some View {\n        Button("+1") { cuenta += 1 }   ${useState_ ? '// ✅ dispara redibujado' : '// ❌ no compila: struct inmutable'}\n        Text("\\(cuenta)")\n    }\n}` },
     kotlin: { a: 'remember { mutableStateOf }', b: 'var normal', verb: 'recomposición', hit: 'la recomposición', code: `@Composable\nfun MiPantalla() {\n    ${useState_ ? 'var cuenta by remember { mutableIntStateOf(0) }' : 'var cuenta = 0   // se reinicia en cada recomposición'}\n    Column {\n        Text("Cuenta: $cuenta")\n        Button(onClick = { cuenta++ }) { Text("+1") }   ${useState_ ? '// ✅ invalida y recompone' : '// ❌ Compose no se entera'}\n    }\n}` },
-    ts: { a: 'useState', b: 'let normal', verb: 'render', hit: 'el render', code: `function Contador() {\n  ${useState_ ? 'const [cuenta, setCuenta] = useState(0);' : 'let cuenta = 0; // se reinicia en cada render'}\n  return (\n    <button onClick={() => ${useState_ ? 'setCuenta(c => c + 1)' : 'cuenta++ /* React no se entera */'}}>\n      Cuenta: {cuenta}\n    </button>\n  );\n}`.replace('{cuenta}\n', '{cuenta}\n') },
+    ts: { a: 'useState', b: 'let normal', verb: 'render', hit: 'el render', code: `function Contador() {\n  ${useState_ ? 'const [cuenta, setCuenta] = useState(0);' : 'let cuenta = 0; // se reinicia en cada render'}\n  return (\n    <button onClick={() => ${useState_ ? 'setCuenta(c => c + 1)' : 'cuenta++ /* React no se entera */'}}>\n      Cuenta: {cuenta}\n    </button>\n  );\n}` },
     def: { a: 'estado', b: 'variable', verb: 'render', hit: 'el render', code: '' },
   });
   return (
@@ -161,21 +163,26 @@ export function SpringW({ lang }: WidgetProps) {
 }
 
 /* ---------------- Backoff ---------------- */
+interface BackoffStep { m: string; c?: string }
+/** Simula reintentos con backoff exponencial contra un servidor que falla `fails` veces. */
+export function backoffSteps(fails: number, max: number, base: number, jitter: boolean, rnd: () => number = Math.random): BackoffStep[] {
+  const out: BackoffStep[] = []; let t = 0; let ok = false;
+  for (let a = 0; a <= max; a++) {
+    if (a >= fails) { out.push({ m: `t = ${t.toFixed(1)}s · intento ${a + 1}: ✅ 200 OK`, c: 'good' }); ok = true; break; }
+    out.push({ m: `t = ${t.toFixed(1)}s · intento ${a + 1}: ❌ 503`, c: 'bad' });
+    if (a < max) {
+      let w = Math.min(base * 2 ** a, 30); if (jitter) w += rnd() * w * 0.3;
+      out.push({ m: `⏳ espera ${w.toFixed(1)}s (base × 2^${a}${jitter ? ' + jitter' : ''})` }); t += w;
+    }
+  }
+  out.push(ok ? { m: `Éxito tras ${t.toFixed(1)}s de espera acumulada.`, c: 'good' } : { m: '💀 Agotados los reintentos: se muestra el error al usuario (o se encola para luego).', c: 'bad' });
+  return out;
+}
+
 export function BackoffW({ lang }: WidgetProps) {
   const [fails, setFails] = useState(3); const [max, setMax] = useState(4); const [base, setBase] = useState(1); const [jitter, setJitter] = useState(true);
-  const [steps, setSteps] = useState<{ m: string; c?: string }[]>([]);
-  const simulate = () => {
-    const out: { m: string; c?: string }[] = []; let t = 0; let ok = false;
-    for (let a = 0; a <= max; a++) {
-      if (a >= fails) { out.push({ m: `t = ${t.toFixed(1)}s · intento ${a + 1}: ✅ 200 OK`, c: 'good' }); ok = true; break; }
-      out.push({ m: `t = ${t.toFixed(1)}s · intento ${a + 1}: ❌ 503`, c: 'bad' });
-      if (a < max) { let w = Math.min(base * 2 ** a, 30); if (jitter) w += Math.random() * w * 0.3; out.push({ m: `⏳ espera ${w.toFixed(1)}s (base × 2^${a}${jitter ? ' + jitter' : ''})` }); t += w; }
-    }
-    out.push(ok ? { m: `Éxito tras ${t.toFixed(1)}s de espera acumulada.`, c: 'good' } : { m: '💀 Agotados los reintentos: se muestra el error al usuario (o se encola para luego).', c: 'bad' });
-    setSteps(out);
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(simulate, []);
+  const [steps, setSteps] = useState(() => backoffSteps(3, 4, 1, true));
+  const simulate = () => setSteps(backoffSteps(fails, max, base, jitter));
   const code = byLang(lang, {
     swift: `func conReintentos<T>(max: Int = 4, base: Double = 1,\n                       _ op: () async throws -> T) async throws -> T {\n    var intento = 0\n    while true {\n        do { return try await op() }\n        catch {\n            guard intento < max, esReintentable(error) else { throw error }\n            let espera = min(base * pow(2, Double(intento)), 30)\n            let jitter = Double.random(in: 0...(espera * 0.3))\n            try await Task.sleep(for: .seconds(espera + jitter))\n            intento += 1\n        }\n    }\n}`,
     kotlin: `suspend fun <T> conReintentos(max: Int = 4, base: Double = 1.0, op: suspend () -> T): T {\n    var intento = 0\n    while (true) {\n        try { return op() } catch (e: IOException) {\n            if (intento >= max) throw e\n            val espera = minOf(base * 2.0.pow(intento), 30.0)\n            delay(((espera + Random.nextDouble(0.0, espera * 0.3)) * 1000).toLong())\n            intento++\n        }\n    }\n}`,
@@ -222,29 +229,12 @@ export function CacheW() {
 }
 
 /* ---------------- Grafo de módulos ---------------- */
-interface Edge { a: string; b: string; on: boolean }
-const RULES = ['Sin ciclos', 'Un Feature NO depende de otro Feature', 'Core no depende de Networking, UI ni Features', 'DesignSystem no depende de nadie del proyecto'];
 const INIT_EDGES: Edge[] = [['App', 'FeatureHome', 1], ['App', 'FeatureProfile', 1], ['FeatureHome', 'Core', 1], ['FeatureHome', 'DesignSystem', 1], ['FeatureProfile', 'Core', 1], ['FeatureHome', 'FeatureProfile', 1], ['FeatureProfile', 'FeatureHome', 1], ['Core', 'Networking', 1], ['Networking', 'Core', 0], ['DesignSystem', 'Core', 1], ['FeatureProfile', 'DesignSystem', 0], ['Networking', 'FeatureHome', 0]].map(e => ({ a: e[0] as string, b: e[1] as string, on: !!e[2] }));
 
 export function ModulesW() {
   const [edges, setEdges] = useState<Edge[]>(INIT_EDGES);
-  const on = edges.filter(e => e.on);
-  const reach = (from: string, to: string, seen = new Set<string>()): boolean => {
-    if (from === to) return true; seen.add(from);
-    return on.filter(e => e.a === from && !seen.has(e.b)).some(e => reach(e.b, to, seen));
-  };
-  const isFeat = (n: string) => n.startsWith('Feature');
-  const viol = new Map<Edge, string[]>();
-  on.forEach(e => {
-    const m: string[] = [];
-    if (reach(e.b, e.a)) m.push(RULES[0]);
-    if (isFeat(e.a) && isFeat(e.b)) m.push(RULES[1]);
-    if (e.a === 'Core' && (e.b === 'Networking' || e.b === 'DesignSystem' || isFeat(e.b))) m.push(RULES[2]);
-    if (e.a === 'DesignSystem') m.push(RULES[3]);
-    if (m.length) viol.set(e, m);
-  });
-  const order: string[] = [];
-  if (!viol.size) { const seen = new Set<string>(); const visit = (n: string) => { if (seen.has(n)) return; seen.add(n); on.filter(e => e.a === n).forEach(e => visit(e.b)); order.push(n); }; ['App', 'FeatureHome', 'FeatureProfile', 'Core', 'Networking', 'DesignSystem'].forEach(visit); }
+  const viol = moduleViolations(edges);
+  const order = viol.size ? [] : buildOrder(edges);
   return (
     <>
       <WTitle t="Arquitecto de módulos" sub="Cada flecha es una dependencia entre paquetes/módulos. Activa/desactiva hasta que el grafo sea **válido**." />

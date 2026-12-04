@@ -18,7 +18,7 @@ const world: World = {
       ]),
       Q('Tu ViewController hace la llamada HTTP, parsea JSON, valida formularios y navega. ¿Qué principio rompe principalmente?', ['Liskov', 'Single Responsibility', 'Open/Closed', 'Ninguno'], 1, 'Tiene demasiadas razones para cambiar: red, validación, UI y navegación.'),
       TIP('No hay una arquitectura "mejor": hay la que encaja con tu equipo, tu UI (SwiftUI/UIKit) y la complejidad del negocio. Al final de la torre tienes un asistente para elegir 🧙.'),
-    ], 0),
+    ]),
 
     L('mvc', 'MVC: el clásico de Apple', [
       T('<p><b>Model-View-Controller</b> es el patrón por defecto de UIKit. El <b>Controller</b> es el intermediario: recibe acciones de la View, actualiza el Model y refresca la View.</p>'),
@@ -45,7 +45,7 @@ final class TareasViewController: UIViewController {
 `, 'TareasViewController.swift'),
       WARN('En la práctica, el Controller termina sabiendo de red, formato, validación y navegación → <b>Massive View Controller</b>. Las siguientes arquitecturas nacen para repartir esa carga.'),
       Q('En MVC de Apple, ¿quién actualiza la View?', ['El Model directamente', 'El Controller', 'Otra View', 'El Router'], 1, 'La View es pasiva: el Controller la configura y escucha sus eventos.'),
-    ], 0),
+    ]),
 
     L('mvvm', 'MVVM: el mejor amigo de SwiftUI', [
       T('<p><b>Model-View-ViewModel</b> mueve la lógica de presentación a un <b>ViewModel</b> que no conoce a la View. La View se <b>enlaza</b> (binding) al estado del ViewModel y se redibuja sola. Es la arquitectura natural de SwiftUI.</p>'),
@@ -86,7 +86,7 @@ final class VM: ObservableObject {
     [[@Published]] var texto = ""
 }
 `, ['@State', '@Binding', '@Environment']),
-    ], 0),
+    ]),
 
     L('mmvc', 'MMVC: Model + ModelView + View + Controller', [
       T('<p><b>MMVC</b> es una variante de <b>MVVM con un Controller explícito</b>. Divide en cuatro piezas con roles muy claros:</p><ul><li><b>Model</b>: datos puros del dominio (structs).</li><li><b>ModelView</b>: adapta el Model para la pantalla (textos formateados, estado de presentación). <i>No conoce UI.</i></li><li><b>View</b>: pinta el ModelView y reporta eventos. Cero lógica.</li><li><b>Controller</b>: <b>orquesta</b>: recibe eventos, llama a servicios, actualiza Model/ModelView y decide la navegación.</li></ul><p>Ventaja: el ModelView queda minúsculo y 100% testeable, y la lógica de orquestación tiene un hogar propio (el Controller) en lugar de inflar el ViewModel.</p>'),
@@ -157,7 +157,7 @@ struct TareasView: View {
       ]),
       Q('En MMVC, el usuario toca "completar tarea". ¿Quién decide qué hacer con ese evento?', ['La View', 'El ModelView', 'El Controller', 'El Model'], 2, 'La View solo avisa; el Controller orquesta: actualiza el Model, regenera los ModelViews y la View se refresca.'),
       Q('¿Qué NO debe tener un ModelView?', ['Strings ya formateados', 'Llamadas de red', 'Nombres de iconos', 'Estado de presentación (seleccionado, color)'], 1, 'Un ModelView es una "foto" lista para pintar, sin efectos secundarios ni dependencias de red.'),
-    ], 0),
+    ]),
 
     L('mvp', 'MVP: el Presenter manda', [
       T('<p><b>Model-View-Presenter</b> hace la View <b>completamente pasiva</b>: se comunica con el Presenter mediante un <b>protocolo</b>. El Presenter ordena a la View qué mostrar (<code>view.mostrar(...)</code>). Es muy fácil de testear con una View falsa.</p>'),
@@ -189,7 +189,7 @@ final class TareasPresenter {
 }
 `, 'TareasPresenter.swift'),
       Q('¿Por qué la referencia del Presenter a la View es `weak`?', ['Para que sea opcional por gusto', 'Para evitar un ciclo de retención View ↔ Presenter', 'Porque las vistas son structs', 'Para poder usar async'], 1, 'La View (ViewController) guarda al Presenter; si éste también retuviera fuerte a la View, ninguno se liberaría.'),
-    ], 0),
+    ]),
 
     L('viper', 'VIPER: arquitectura para equipos grandes', [
       T('<p><b>VIPER</b> = <b>V</b>iew · <b>I</b>nteractor · <b>P</b>resenter · <b>E</b>ntity · <b>R</b>outer. Lleva Single Responsibility al extremo: cada módulo (pantalla) tiene 5 piezas, cada una con UNA tarea. Mucho código base, pero máxima separación y testabilidad.</p>'),
@@ -239,7 +239,7 @@ final class LoginPresenter: LoginPresenterProtocol, LoginInteractorOutput {
       ], false),
       Q('¿Quién se encarga de navegar a la siguiente pantalla en VIPER?', ['La View', 'El Interactor', 'El Router (pedido por el Presenter)', 'La Entity'], 2, 'El Presenter decide *cuándo*, el Router sabe *cómo* (crear el módulo destino y presentarlo).'),
       WARN('VIPER añade mucho boilerplate. Úsalo cuando el equipo y la complejidad lo justifiquen; en apps pequeñas es matar moscas a cañonazos 🪰💥.'),
-    ], 0),
+    ]),
 
     L('clean', 'Clean Architecture: la regla de la dependencia', [
       T('<p><b>Clean Architecture</b> (Uncle Bob) organiza el código en capas concéntricas. <b>La regla de oro: las dependencias apuntan hacia adentro</b>. El Dominio (casos de uso + entidades) no conoce ni la UI ni la base de datos: define <b>protocolos</b> que la capa de Datos implementa.</p>'),
@@ -269,7 +269,7 @@ struct UsuarioRepositorioAPI: UsuarioRepositorio {
 `, 'Domain + Data'),
       Q('¿Quién define el protocolo `UsuarioRepositorio`?', ['La capa de Datos', 'La capa de Dominio', 'La UI', 'El servidor'], 1, 'Dependency Inversion: el dominio define lo que NECESITA y Data se adapta implementándolo.'),
       Q('¿Qué ventaja principal da la regla de la dependencia?', ['El proyecto compila más rápido', 'Puedes cambiar API/BD/UI sin tocar las reglas de negocio', 'No necesitas protocolos', 'Evita usar async'], 1, 'Lo estable (negocio) no depende de lo volátil (frameworks, red, UI).'),
-    ], 0),
+    ]),
 
     L('tca', 'Redux / TCA: flujo unidireccional', [
       T('<p>En arquitecturas tipo <b>Redux</b> y <b>TCA</b> (The Composable Architecture) hay <b>una sola fuente de verdad</b> (<code>State</code>), todo cambio ocurre por <b>Acciones</b> y un <b>Reducer</b> (función pura) calcula el nuevo estado. Los efectos secundarios (red…) se modelan aparte y devuelven nuevas acciones.</p>'),
@@ -298,7 +298,7 @@ func reducer(_ s: inout ContadorState, _ a: ContadorAction) -> Effect? {
 `, 'Reducer.swift'),
       TIP('Con TCA (librería de Point-Free) obtienes composición de features, pruebas exhaustivas del estado y dependencias inyectables, a cambio de una curva de aprendizaje mayor.'),
       Q('¿Cómo se modifica el estado en una arquitectura Redux?', ['Cualquier vista lo cambia directamente', 'Enviando una acción que procesa el reducer', 'Con variables globales', 'Con el Router'], 1, 'Flujo unidireccional: View → Action → Reducer → State → View. Predecible y fácil de depurar.'),
-    ], 0),
+    ]),
 
     L('elige', 'El asistente: ¿qué arquitectura elijo?', [
       T('<p>Responde 5 preguntas sobre tu proyecto y el asistente te recomendará un top 3. 🧙 (Es una guía orientativa, no una ley.)</p>'),
@@ -311,7 +311,7 @@ func reducer(_ s: inout ContadorState, _ a: ContadorAction) -> Effect? {
         ['**TCA / Redux**', 'Estado complejo, pruebas exhaustivas'],
       ]),
       Q('Tu app es un MVP sencillo en SwiftUI con 2 desarrolladores. ¿Qué tiene más sentido?', ['VIPER completo', 'MVVM (o MMVC) con servicios inyectados', 'Clean con 7 capas', 'Todo en una vista gigante'], 1, 'Elige la arquitectura mínima que resuelva tu complejidad real. Siempre puedes evolucionar después.'),
-    ], 0),
+    ]),
   ],
 };
 

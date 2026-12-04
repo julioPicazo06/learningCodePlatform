@@ -1,4 +1,4 @@
-import type { Block, Lesson } from '../types';
+import type { Block, Lang, Lesson } from '../types';
 
 /**
  * Tag para escribir código sin escapar `\` (p. ej. `\(x)` de Swift o `\n`).
@@ -10,7 +10,6 @@ export const S = (strings: TemplateStringsArray, ...vals: unknown[]): string =>
   String.raw(strings, ...vals).replaceAll('¤', '$').replaceAll('‵', '`');
 
 const trim = (c: string) => c.replace(/^\n/, '').replace(/\s+$/, '');
-type Lang = NonNullable<Extract<Block, { t: 'code' }>['lang']>;
 
 export const T = (h: string): Block => ({ t: 'text', h });
 export const TIP = (h: string): Block => ({ t: 'tip', h });
@@ -29,4 +28,4 @@ export const BUG = (q: string, code: string, line: number | number[], why: strin
 export const SORT = (prompt: string, buckets: string[], items: [string, number][]): Block => ({ t: 'sort', prompt, buckets, items });
 export const CMP = (prompt: string, a: string, b: string, ans: 'a' | 'b', why: string): Block => ({ t: 'cmp', prompt, a: trim(a), b: trim(b), ans, why });
 export const CHK = (prompt: string, items: string[]): Block => ({ t: 'chk', prompt, items });
-export const L = (id: string, title: string, blocks: Block[], _legacyXp?: number): Lesson => ({ id, title, blocks });
+export const L = (id: string, title: string, blocks: Block[]): Lesson => ({ id, title, blocks });

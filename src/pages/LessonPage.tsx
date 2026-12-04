@@ -1,40 +1,40 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCourse, LessonContext } from '../lib/course-context';
 import type { LessonCtx } from '../lib/course-context';
+import type { Lesson, World } from '../types';
 import { blockDone, completeBlock, lessonDone, finishLesson, lessonKey, requiredIdx, useStore } from '../lib/store';
 import { cheer, say } from '../lib/phrases';
 import { BlockView } from '../components/blocks/BlockView';
 
 export default function LessonPage() {
-  const course = useCourse(); const st = useStore(); const params = useParams();
+  const course = useCourse(); const params = useParams();
   const world = course.worlds.find(w => w.id === params.world);
   const li = Number(params.idx);
   const lesson = world?.lessons[li];
+  if (!world || !lesson) return <Navigate to={`/c/${course.id}`} replace />;
+  // key: al cambiar de lección se monta una nueva, con el estado de scroll/“ya estaba hecha” reiniciado
+  return <LessonView key={`${world.id}/${li}`} world={world} li={li} lesson={lesson} />;
+}
+
+function LessonView({ world, li, lesson }: { world: World; li: number; lesson: Lesson }) {
+  const course = useCourse(); const st = useStore();
   const compRef = useRef<HTMLDivElement>(null);
-  const key = world && lesson ? lessonKey(world, lesson) : '';
-  const done = !!lesson && lessonDone(st, course.id, key);
+  const key = lessonKey(world, lesson);
+  const done = lessonDone(st, course.id, key);
   const wasDone = useRef(done);
 
-  useEffect(() => {
-    window.scrollTo(0, 0); wasDone.current = done;
-    if (lesson) say(`Lección: ${lesson.title} — ¡tú puedes! 💪`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world?.id, li]);
+  useEffect(() => { window.scrollTo(0, 0); say(`Lección: ${lesson.title} — ¡tú puedes! 💪`); }, [lesson.title]);
   useEffect(() => {
     if (done && !wasDone.current) { wasDone.current = true; compRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }, [done]);
 
-  const ctx = useMemo<LessonCtx | null>(() => {
-    if (!world || !lesson) return null;
-    return {
-      course, world, lesson, lessonKey: key,
-      isDone: i => blockDone(st, course.id, `${key}#${i}`),
-      complete: (i, firstTry) => { completeBlock(course, world, lesson, i, firstTry); cheer(); },
-    };
-  }, [course, world, lesson, key, st]);
+  const ctx: LessonCtx = {
+    course, world, lesson, lessonKey: key,
+    isDone: i => blockDone(st, course.id, `${key}#${i}`),
+    complete: (i, firstTry) => { completeBlock(course, world, lesson, i, firstTry); cheer(); },
+  };
 
-  if (!world || !lesson || !ctx) return <Navigate to={`/c/${course.id}`} replace />;
   const req = requiredIdx(lesson);
   const wi = course.worlds.indexOf(world);
   const hasNextLesson = li + 1 < world.lessons.length;

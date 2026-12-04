@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { CodeBlock } from '../Code';
 import { Seg, WTitle } from './ui';
 
@@ -107,8 +107,6 @@ export function EffectW() {
   const [deps, setDeps] = useState<Deps>('dep'); const [count, setCount] = useState(0); const [other, setOther] = useState(0);
   const [log, setLog] = useState<string[]>([]); const [mounted, setMounted] = useState(true);
   const push = (m: string) => setLog(l => [...l.slice(-7), m]);
-  const first = useRef(true);
-  useEffect(() => { first.current = true; }, [deps, mounted]);
   // Simulación determinista del ciclo de vida (sin ejecutar efectos reales)
   const run = (what: 'mount' | 'count' | 'other' | 'unmount') => {
     if (what === 'mount') { setMounted(true); push('▶ efecto (montaje)'); return; }

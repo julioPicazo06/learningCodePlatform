@@ -42,7 +42,7 @@ target 'MiApp' do
 end`, 'Podfile', 'plain'),
       TIP('En Xcode: <b>File → Add Package Dependencies…</b> y pega la URL del repositorio. Fija versiones (`from:`, `exact:`) para builds reproducibles.'),
       Q('¿Qué gestor está integrado oficialmente en Xcode?', ['CocoaPods', 'Carthage', 'Swift Package Manager', 'npm'], 2, 'SPM viene con Xcode y es el estándar actual.'),
-    ], 0),
+    ]),
 
     L('red', 'Networking: URLSession y Alamofire', [
       T('<p>Para red no necesitas librerías: <code>URLSession</code> con <code>async/await</code> es suficiente en la mayoría de apps. <b>Alamofire</b> añade ergonomía: interceptores, reintentos, validación, subida de archivos, etc.</p>'),
@@ -70,7 +70,7 @@ let (data, _) = try [[await]] URLSession.shared.[[data]](from: url)
 `, ['async', 'fetch', 'download']),
       Q('Tu app solo hace GET/POST simples. ¿Qué recomiendas?', ['Alamofire sí o sí', '`URLSession` nativo: menos dependencias', 'Escribir sockets a mano', 'Usar WebView'], 1, 'Menos dependencias = menos riesgo. Añade Alamofire solo si de verdad aporta valor (interceptores, reintentos, etc.).'),
       TIP('Esconde la librería detrás de un protocolo (`ClienteHTTP`). Así puedes cambiar Alamofire por URLSession (o un mock) sin tocar el resto de tu app.'),
-    ], 0),
+    ]),
 
     L('ui-libs', 'Imágenes, layout y animaciones: Kingfisher, SnapKit, Lottie', [
       T('<p>Tres clásicos del ecosistema que resuelven problemas comunes de UI:</p>'),
@@ -100,7 +100,7 @@ animacion.loopMode = .loop
 animacion.play()
 `, 'Librerias UI.swift'),
       Q('¿Qué ventaja da Kingfisher frente a `AsyncImage` básico?', ['Nada', 'Caché en memoria/disco, placeholders, transformaciones y reintentos', 'Es más lento pero más bonito', 'Solo funciona offline'], 1, '`AsyncImage` no cachea de forma persistente; Kingfisher sí y ofrece muchas opciones.'),
-    ], 0),
+    ]),
 
     L('reactivo', 'RxSwift vs Combine', [
       T('<p><b>RxSwift</b> (ReactiveX) y <b>Combine</b> (Apple) comparten ideas: flujos de eventos, operadores y suscripciones. RxSwift es multiplataforma, tiene muchos operadores y gran legado en apps UIKit; Combine es nativo y se integra con SwiftUI. Hoy, para código nuevo, <b>async/await + AsyncSequence</b> cubre muchos casos.</p>'),
@@ -128,7 +128,7 @@ $texto.debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
         ['`BehaviorRelay`', '`CurrentValueSubject`'],
       ]),
       Q('¿Qué haría que elijas Combine sobre RxSwift en una app nueva con SwiftUI?', ['Que sea más antiguo', 'Es nativo (sin dependencia) y se integra con `@Published`', 'Que tenga menos operadores', 'No hay razón alguna'], 1, 'Menos dependencias externas y mejor integración con el ecosistema de Apple.'),
-    ], 0),
+    ]),
 
     L('di', 'Inyección de dependencias: manual y Swinject', [
       T('<p>La <b>inyección de dependencias</b> consiste en <i>recibir</i> las dependencias en lugar de crearlas dentro. Con protocolos puedes cambiar la implementación (real, mock, falla) sin tocar el ViewModel/Controller. Pruébalo:</p>'),
@@ -158,7 +158,7 @@ final class VM {
     [[init]](servicio: Servicio) { self.servicio = servicio }
 }
 `, ['func', 'deinit', 'lazy']),
-    ], 0),
+    ]),
 
     L('backend', 'Backend y bases de datos de terceros', [
       T('<p>Antes de añadir un SDK pesado, pregúntate: <b>¿lo necesito?, ¿está mantenido?, ¿qué licencia tiene?, ¿cuánto pesa?, ¿hay alternativa nativa?</b> y <b>¿cómo lo aíslo?</b> (detrás de un protocolo).</p>'),
@@ -171,7 +171,7 @@ final class VM {
       ]),
       Q('Quieres usar una librería de un repo abandonado desde 2019. ¿Qué haces?', ['La usas sin dudar', 'Evalúas riesgo: alternativa mantenida, fork propio o implementación nativa', 'La copias y pegas sin licencia', 'Cambias la versión de iOS'], 1, 'Una dependencia sin mantenimiento acabará rompiéndose con nuevas versiones de Xcode/iOS.'),
       WARN('Aísla SIEMPRE las librerías de terceros detrás de tus propios protocolos (patrón <i>adapter</i>). Cambiarlas dolerá muchísimo menos.'),
-    ], 0),
+    ]),
   ],
 };
 

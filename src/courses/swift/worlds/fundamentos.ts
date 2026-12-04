@@ -26,7 +26,7 @@ temperatura = 20
 let x = 5
 x = 6
 `),
-    ], 0),
+    ]),
 
     L('tipos', 'Tipos básicos y Strings', [
       T('<p>Los tipos básicos son <code>Int</code>, <code>Double</code>, <code>Bool</code>, <code>String</code> y <code>Character</code>. Swift es <b>fuertemente tipado</b>: nunca convierte entre tipos de forma implícita, tú lo haces explícito.</p>'),
@@ -55,7 +55,7 @@ print(a / b)
 let nombre = "Ana"
 print("Hola, [[\(nombre)]]!")
 `, ['$nombre', '{nombre}', '#nombre']),
-    ], 0),
+    ]),
 
     L('opcionales', 'Opcionales: la caja que puede estar vacía', [
       T('<p>Un <b>opcional</b> (<code>Int?</code>) es una caja que puede contener un valor <b>o nada</b> (<code>nil</code>). Es la forma en que Swift evita el famoso "null pointer".</p><p>Juega con la caja y mira cómo se comporta cada técnica de <i>unwrapping</i>:</p>'),
@@ -91,7 +91,7 @@ func mostrar(edad: Int?) {
     print(edad)
 }
 `, ['if', 'unless', 'when']),
-    ], 0),
+    ]),
 
     L('flujo', 'Control de flujo: if, switch, for, while', [
       T('<p>Swift tiene <code>if</code>, <code>switch</code>, <code>for-in</code>, <code>while</code> y <code>repeat-while</code>. Destacan dos cosas: <b>no necesitas paréntesis</b> en las condiciones y el <code>switch</code> es <b>exhaustivo</b> y muy potente (rangos, tuplas, patrones).</p>'),
@@ -130,7 +130,7 @@ case 1...5: print("bajo")
 case 6...10: print("medio")
 }
 `),
-    ], 0),
+    ]),
 
     L('funciones', 'Funciones y closures', [
       T('<p>Las funciones usan <code>func</code>, tienen <b>etiquetas de argumento</b> (se leen como una frase) y pueden tener valores por defecto. Los <b>closures</b> son funciones anónimas que puedes guardar y pasar como valores.</p>'),
@@ -157,7 +157,7 @@ print(doble(4))
 let pares = [1, 2, 3, 4].[[filter]] { $0 % 2 == 0 }
 `, ['map', 'reduce', 'sort']),
       TIP('Un closure que se ejecuta después (escapa de la función) se marca `@escaping`. Y si captura `self` en una clase… ¡cuidado con los ciclos de retención! Lo veremos en ARC.'),
-    ], 0),
+    ]),
 
     L('colecciones', 'Colecciones: Array, Dictionary, Set', [
       T('<ul><li><code>Array</code> → lista <b>ordenada</b>.</li><li><code>Dictionary</code> → pares <b>clave: valor</b>.</li><li><code>Set</code> → elementos <b>únicos</b>, sin orden.</li></ul><p>Y la joya: <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>compactMap</code>, <code>sorted</code>… programación funcional sin esfuerzo.</p>'),
@@ -184,7 +184,7 @@ let validos = ["1", "x", "3"].compactMap { Int($0) }   // [1, 3]
         ['`sorted`', 'Devuelve una copia ordenada'],
       ]),
       Q('¿Qué devuelve `edades["Zoe"]` si "Zoe" no existe?', ['Crash', '0', '`nil`', 'Un string vacío'], 2, 'Acceder a un Dictionary devuelve un opcional: `nil` si la clave no existe. Por eso se combina con `if let` o `??`.'),
-    ], 0),
+    ]),
   ],
 };
 

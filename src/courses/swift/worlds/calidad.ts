@@ -35,7 +35,7 @@ func descuento(precio: Int, esperado: Int) {
 }
 `, ['@Check', '#assert', '@Spec']),
       Q('¿Qué hace `XCTAssertEqual(a, b)`?', ['Asigna a en b', 'Falla el test si a y b no son iguales', 'Imprime ambos valores', 'Ignora el test'], 1, 'Es una aserción: si los valores difieren, el test falla.'),
-    ], 0),
+    ]),
 
     L('mocks', 'Mocks, stubs y el patrón AAA', [
       T('<p>Para testear un ViewModel/Controller sin red real, <b>inyectas un doble de prueba</b> (mock/stub/fake) que cumple el mismo protocolo. Estructura cada test con <b>AAA</b>: <i>Arrange</i> (preparar), <i>Act</i> (actuar), <i>Assert</i> (verificar).</p>'),
@@ -70,7 +70,7 @@ final class TareasVMTests: XCTestCase {
         ['**Spy**', 'Registra llamadas para revisarlas después'],
       ]),
       Q('¿Por qué las arquitecturas con protocolos (MVVM, MMVC, VIPER, Clean) son más fáciles de testear?', ['Porque usan menos código', 'Porque puedes reemplazar dependencias reales por dobles de prueba', 'Porque no usan clases', 'Porque Xcode las prueba solo'], 1, 'Al depender de abstracciones, los tests aíslan la lógica sin red, disco ni UI.'),
-    ], 0),
+    ]),
 
     L('herramientas', 'Herramientas de calidad y rendimiento', [
       T('<p>Escribir código es la mitad: hay que mantenerlo, medirlo y pulirlo. Estas son las herramientas esenciales del día a día:</p>'),
@@ -83,7 +83,7 @@ final class TareasVMTests: XCTestCase {
       ]),
       Q('Sospechas de una fuga de memoria por un ciclo de retención. ¿Qué herramienta usas primero?', ['SwiftFormat', 'Memory Graph Debugger / Instruments (Leaks)', 'Xcode Previews', 'TestFlight'], 1, 'El Memory Graph muestra qué objetos siguen vivos y quién los retiene.'),
       TIP('Checklist de "listo para producción": tests pasando, sin warnings, SwiftLint limpio, sin fugas en Instruments, accesibilidad (VoiceOver, Dynamic Type) revisada, modo oscuro probado 🌙.'),
-    ], 0),
+    ]),
 
     L('cicd', 'CI/CD y publicación en App Store', [
       T('<p>La <b>integración continua</b> compila y prueba cada cambio automáticamente; la <b>entrega continua</b> sube builds a testers y a la tienda sin trabajo manual.</p>'),
@@ -108,7 +108,7 @@ platform :ios do
 end`, 'Fastfile', 'plain'),
       Q('¿Qué orden tiene un flujo sano de entrega?', ['Subir → Compilar → Probar', 'Compilar → Probar → Distribuir a testers → Publicar', 'Publicar → Probar', 'Probar solo en producción'], 1, 'Cada paso es una compuerta de calidad antes del siguiente.'),
       TIP('🎉 Si llegaste hasta aquí: dominas desde `let` hasta VIPER, MMVC, Clean y CI/CD. ¡Ahora construye tu propia app!'),
-    ], 0),
+    ]),
   ],
 };
 

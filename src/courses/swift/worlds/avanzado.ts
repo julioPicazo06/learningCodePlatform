@@ -41,7 +41,7 @@ class Hijo {
     [[weak]] var padre: Padre?
 }
 `, ['strong', 'lazy', 'static']),
-    ], 0),
+    ]),
 
     L('codable', 'Codable: JSON sin dolor', [
       T('<p><code>Codable</code> (= <code>Encodable</code> + <code>Decodable</code>) convierte tus tipos en JSON y viceversa casi sin código. Si los nombres de las claves difieren, usa <code>CodingKeys</code>.</p>'),
@@ -72,7 +72,7 @@ struct Producto: [[Codable]] {
     let precio: Double
 }
 `, ['Decoding', 'JSON', 'Serializable']),
-    ], 0),
+    ]),
 
     L('async', 'Concurrencia moderna: async/await', [
       T('<p><code>async/await</code> permite escribir código asíncrono que se lee como secuencial, sin pirámides de callbacks. Con <code>async let</code> o <code>TaskGroup</code> ejecutas tareas <b>en paralelo</b>. Compara los dos modos:</p>'),
@@ -100,7 +100,7 @@ Task {
 func traer() async -> Int { 42 }
 let n = [[await]] traer()
 `, ['async', 'try', 'defer']),
-    ], 0),
+    ]),
 
     L('actors', 'Actors y MainActor: adiós data races', [
       T('<p>Un <code>actor</code> es como una clase cuyo estado mutable está <b>protegido</b>: solo un hilo a la vez puede tocarlo. El compilador te obliga a usar <code>await</code> para acceder desde fuera. <code>@MainActor</code> garantiza ejecución en el hilo principal (ideal para UI).</p>'),
@@ -131,7 +131,7 @@ final class PantallaVM: ObservableObject {
         ['`Sendable`', 'Tipo seguro para cruzar hilos'],
         ['`TaskGroup`', 'Muchas tareas hijas en paralelo'],
       ]),
-    ], 0),
+    ]),
 
     L('combine', 'Combine y programación reactiva', [
       T('<p><b>Combine</b> es el framework reactivo de Apple: un <b>Publisher</b> emite valores en el tiempo y un <b>Subscriber</b> (<code>sink</code>, <code>assign</code>) reacciona. Con operadores transformas el flujo. Hoy conviven con <code>AsyncSequence</code>.</p>'),
@@ -161,7 +161,7 @@ final class BuscadorVM: ObservableObject {
         ['`sink`', 'Se suscribe y recibe los valores'],
       ]),
       Q('¿Por qué se guarda el `AnyCancellable` (`store(in:)`)?', ['Es obligatorio para compilar', 'Si se libera, la suscripción se cancela', 'Para acelerar el publisher', 'Para evitar usar weak'], 1, 'Cuando el `AnyCancellable` se destruye, la suscripción termina. Guardarlo mantiene viva la escucha.'),
-    ], 0),
+    ]),
 
     L('wrappers', 'Property wrappers y macros', [
       T('<p>Un <b>property wrapper</b> encapsula la lógica de lectura/escritura de una propiedad y la reutiliza con <code>@Nombre</code>. Es la magia detrás de <code>@State</code>, <code>@Published</code> o <code>@AppStorage</code>. Las <b>macros</b> (Swift 5.9+) generan código en compilación, como <code>@Observable</code> o <code>#Preview</code>.</p>'),
@@ -194,7 +194,7 @@ p.vida = -20          // se queda en 0
         ['`@AppStorage`', 'Lee/escribe en UserDefaults'],
         ['`@Environment`', 'Lee valores del entorno (tema, dismiss…)'],
       ]),
-    ], 0),
+    ]),
   ],
 };
 

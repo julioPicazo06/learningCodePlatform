@@ -32,7 +32,7 @@ let formas: [any Forma] = [Circulo(r: 1), Cuadrado(l: 3)]
       F('Devuelve un tipo opaco que cumpla `Forma`.', S`
 func crear() -> [[some]] Forma { Circulo(r: 1) }
 `, ['any', 'var', 'opaque']),
-    ], 0),
+    ]),
 
     L('pat', 'Protocolos con associated types', [
       T('<p>Un protocolo puede declarar tipos "huecos" con <code>associatedtype</code>. Esto lo hace muy potente (ej. <code>Sequence</code>, <code>Collection</code>) pero implica que no puedes usarlo como tipo normal: solo como <b>restricción genérica</b> o con <code>any</code> (con <i>primary associated types</i>).</p>'),
@@ -65,7 +65,7 @@ final class Servicio {
 }
 `, 6, 'Un protocolo con `associatedtype` no puede usarse como tipo "pelado". Hay que usar `any Cache` (y mejor con tipo primario: `any Cache<Int>`) o un genérico.'),
       Q('¿Qué ventaja da `any Repositorio<Usuario>` frente a `any Repositorio`?', ['Ninguna', 'Fija el tipo asociado, así sabes qué devuelve cada método', 'Es más rápido', 'Evita usar async'], 1, 'Los *primary associated types* permiten restringir el existencial: `any Repositorio<Usuario>` sabe que `todos()` devuelve `[Usuario]`.'),
-    ], 0),
+    ]),
 
     L('keypaths', 'KeyPaths y dynamicMemberLookup', [
       T('<p>Un <b>KeyPath</b> (<code>\\Usuario.nombre</code>) es una <i>referencia a una propiedad</i> como valor. Permite escribir código genérico sobre propiedades: ordenar, agrupar, mapear. <code>@dynamicMemberLookup</code> hace que acceder a miembros inexistentes se resuelva con código (muy usado en <code>@Bindable</code> o wrappers).</p>'),
@@ -98,7 +98,7 @@ struct Config {
         ['`@dynamicMemberLookup`', 'Resolver propiedades dinámicamente'],
       ]),
       Q('¿Qué hace `usuarios.map(\\.nombre)`?', ['Falla al compilar', 'Devuelve un array con el nombre de cada usuario', 'Ordena por nombre', 'Filtra usuarios sin nombre'], 1, 'Un KeyPath se puede usar como función `(Usuario) -> String`.'),
-    ], 0),
+    ]),
 
     L('builders', 'Result builders: la magia detrás de SwiftUI', [
       T('<p>Un <code>@resultBuilder</code> transforma una secuencia de expresiones en un único valor. Así, el bloque de <code>VStack { Text("A"); Text("B") }</code> se convierte en una vista compuesta. Puedes crear tus propios DSLs (HTML, consultas, reglas de validación…).</p>'),
@@ -130,7 +130,7 @@ let lista = compra {
         '}',
       ]),
       Q('¿Qué método define cómo se combinan varias expresiones consecutivas?', ['`buildBlock`', '`buildOptional`', '`buildLimitedAvailability`', '`init`'], 0, '`buildBlock` recibe todas las expresiones del cuerpo y devuelve el resultado combinado.'),
-    ], 0),
+    ]),
 
     L('cow', 'Value semantics, Copy-on-Write y rendimiento', [
       T('<p>Los tipos por valor son seguros, pero ¿no son lentos de copiar? Swift usa <b>Copy-on-Write (COW)</b> en las colecciones: asignar es barato (se comparte el buffer) y la copia real ocurre <b>solo al mutar</b> un buffer compartido. Compruébalo:</p>'),
@@ -162,7 +162,7 @@ var r: [Int] = []
 r.reserveCapacity(100_000)
 for i in 0..<100_000 { r.append(i) }
 `, 'b', '`r + [i]` copia todo el array en cada vuelta (O(n²)); `append` con `reserveCapacity` muta in situ (O(n)).'),
-    ], 0),
+    ]),
 
     L('taskgroup', 'Concurrencia estructurada II: TaskGroup, cancelación y AsyncStream', [
       T('<p>Con <b>concurrencia estructurada</b> las tareas hijas viven dentro del ámbito de su padre: si el padre se cancela, los hijos también (siempre que <b>cooperen</b> comprobando la cancelación). Usa <code>TaskGroup</code> para un número dinámico de tareas y <code>AsyncStream</code> para convertir callbacks en secuencias asíncronas.</p>'),
@@ -201,7 +201,7 @@ func cargarTodo(_ ids: [Int]) async throws -> [Item] {
 }
 `, 5, 'Varias tareas concurrentes mutan la misma variable `items`. Cada tarea debe **devolver** su resultado y el padre (único) debe agregarlos con `for try await`.'),
       Q('Cancelas un `Task` pero sigue ejecutando trabajo pesado. ¿Qué falta?', ['Usar `DispatchQueue`', 'Comprobar la cancelación (`Task.checkCancellation()` / `Task.isCancelled`)', 'Hacer la tarea `@MainActor`', 'Nada, es un bug del SDK'], 1, 'La cancelación en Swift es **cooperativa**: solo marca el flag; el código debe comprobarlo o esperar con APIs que lo hagan.'),
-    ], 0),
+    ]),
 
     L('swift6', 'Swift 6: concurrencia estricta y Sendable', [
       T('<p>Swift 6 convierte los <b>data races en errores de compilación</b>. La pieza clave es <code>Sendable</code>: un tipo es <i>Sendable</i> si es seguro compartirlo entre hilos. Los <code>struct</code> inmutables, los <code>enum</code>, los <code>actor</code> y las clases <code>final</code> con estado inmutable lo son; una clase con <code>var</code> no.</p>'),
@@ -232,7 +232,7 @@ func parsear(_ s: String) throws(ErrorParseo) -> Int { /* ... */ 0 }
         ['Closure normal que captura una `var`', 1],
       ]),
       Q('¿Qué significa `@unchecked Sendable`?', ['Que el compilador verifica todo automáticamente', 'Que TÚ garantizas la seguridad entre hilos (p. ej. con locks); el compilador no lo comprueba', 'Que el tipo es un actor', 'Que el tipo no se puede usar en Tasks'], 1, 'Es una promesa manual: úsala solo cuando protejas el estado con locks u otro mecanismo.'),
-    ], 0),
+    ]),
   ],
 };
 
