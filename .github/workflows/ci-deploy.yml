@@ -11,7 +11,9 @@ permissions:
 
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  # En main nunca se cancela una ejecución en curso (evita interrumpir un despliegue);
+  # en PRs y otras ramas sí, para ahorrar minutos.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:

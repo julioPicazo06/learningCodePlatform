@@ -70,6 +70,22 @@ function checkBlock(b: Block, where: string, arch: Record<string, unknown>): str
   return e;
 }
 
+/** Textos que se muestran con <Rich> (solo `código` y **negrita**; tip/warn admiten además <b>, <i> y <code>). */
+function richTexts(b: Block): string[] {
+  switch (b.t) {
+    case 'tip': case 'warn': return [b.h];
+    case 'quiz': return [b.q, ...b.opts, b.why ?? ''];
+    case 'fill': case 'order': return [b.prompt];
+    case 'match': return [b.prompt, ...b.pairs.flat()];
+    case 'bug': return [b.q, b.why];
+    case 'sort': return [b.prompt, ...b.buckets, ...b.items.map(i => i[0])];
+    case 'cmp': return [b.prompt, b.why];
+    case 'chk': return [b.prompt, ...b.items];
+    default: return [];
+  }
+}
+const ALLOWED_TAGS = new Set(['b', 'i', 'code']);
+
 describe.each(COURSES)('curso $id', course => {
   it('tiene al menos un mundo', () => { expect(course.worlds.length).toBeGreaterThan(0); });
   it('ids únicos', () => {
@@ -84,6 +100,15 @@ describe.each(COURSES)('curso $id', course => {
       if (!l.blocks.some(b => REQUIRED.has(b.t))) errors.push(`${where}: sin retos`);
       l.blocks.forEach((b, i) => errors.push(...checkBlock(b, `${where}#${i}`, course.arch)));
     }));
+    expect(errors).toEqual([]);
+  });
+  it('los textos <Rich> no contienen HTML sin escapar (p. ej. List<String> fuera de `código`)', () => {
+    const errors: string[] = [];
+    course.worlds.forEach(w => w.lessons.forEach(l => l.blocks.forEach((b, i) => richTexts(b).forEach(s => {
+      const tags = [...s.replace(/`[^`]*`/g, '').matchAll(/<\/?([A-Za-z][A-Za-z0-9]*)[^>]*>|&[a-z]+;/g)];
+      const allowed = b.t === 'tip' || b.t === 'warn';
+      tags.filter(m => !(allowed && m[1] && ALLOWED_TAGS.has(m[1].toLowerCase()))).forEach(m => errors.push(`${course.id}/${w.id}/${l.id}#${i} [${b.t}]: ${m[0]}`));
+    }))));
     expect(errors).toEqual([]);
   });
   it('diagramas de arquitectura válidos', () => {
