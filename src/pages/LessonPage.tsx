@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useCourse, LessonContext } from '../lib/course-context';
 import type { LessonCtx } from '../lib/course-context';
-import { blockDone, completeBlock, lessonDone, lessonKey, markLesson, requiredIdx, addXP, useStore } from '../lib/store';
+import { blockDone, completeBlock, lessonDone, finishLesson, lessonKey, requiredIdx, useStore } from '../lib/store';
 import { cheer, say } from '../lib/phrases';
-import { emit } from '../lib/events';
 import { BlockView } from '../components/blocks/BlockView';
 
 export default function LessonPage() {
@@ -50,7 +49,7 @@ export default function LessonPage() {
       <div className="dots">{req.map(j => <i key={j} className={blockDone(st, course.id, `${key}#${j}`) ? 'on' : ''} />)}</div>
       {lesson.blocks.map((b, i) => <BlockView key={`${key}:${i}`} b={b} i={i} />)}
       {!req.length && !done && (
-        <button className="btn" onClick={() => { markLesson(course.id, key); addXP(25); emit({ type: 'confetti' }); }}>✅ Marcar como completada</button>
+        <button className="btn" onClick={() => finishLesson(course.id, key)}>✅ Marcar como completada</button>
       )}
       {done && (
         <div className="complete" ref={compRef}>

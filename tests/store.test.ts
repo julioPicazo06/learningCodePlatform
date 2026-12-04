@@ -1,5 +1,5 @@
 import { COURSES } from '../src/courses';
-import { completeBlock, getState, lessonDone, lessonKey, requiredIdx, level, resetProgress, BADGES } from '../src/lib/store';
+import { completeBlock, finishLesson, getState, lessonDone, lessonKey, requiredIdx, level, resetProgress, BADGES } from '../src/lib/store';
 
 describe('store', () => {
   beforeEach(() => resetProgress());
@@ -20,5 +20,18 @@ describe('store', () => {
   });
   it('los ids de logros son únicos', () => {
     expect(new Set(BADGES.map(b => b.id)).size).toBe(BADGES.length);
+  });
+});
+
+describe('finishLesson', () => {
+  beforeEach(() => resetProgress());
+  it('marca la lección y da +25 XP una sola vez (idempotente)', () => {
+    const c = COURSES[0]; const w = c.worlds[0]; const key = lessonKey(w, w.lessons[0]);
+    expect(finishLesson(c.id, key)).toBe(true);
+    const xp = getState().xp;
+    expect(xp).toBe(25);
+    expect(finishLesson(c.id, key)).toBe(false);
+    expect(getState().xp).toBe(xp);
+    expect(lessonDone(getState(), c.id, key)).toBe(true);
   });
 });

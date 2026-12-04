@@ -87,10 +87,10 @@ export const BADGES: Badge[] = [
   { id: 'all', e: '🎓', n: 'Maestro DevQuest', d: 'Completa TODOS los cursos', test: s => COURSES.every(c => courseComplete(s, c)) },
 ];
 export function checkBadges() {
-  const fresh = BADGES.filter(b => !state.badges.includes(b.id) && b.test(state));
-  if (!fresh.length) return;
-  update(d => { d.badges.push(...fresh.map(b => b.id)); });
-  fresh.forEach(b => emit({ type: 'toast', msg: `${b.e} Logro: ${b.n}`, cls: 'badge-t' }));
+  const earned = BADGES.filter(b => !state.badges.includes(b.id) && b.test(state));
+  if (!earned.length) return;
+  update(d => { d.badges.push(...earned.map(b => b.id)); });
+  earned.forEach(b => emit({ type: 'toast', msg: `${b.e} Logro: ${b.n}`, cls: 'badge-t' }));
 }
 
 /* ---------- Acciones ---------- */
@@ -118,16 +118,15 @@ export function completeBlock(course: Course, world: World, lesson: Lesson, idx:
   if (blockDone(state, course.id, bk)) return;
   update(d => { (d.courses[course.id] ??= { blocks: {}, lessons: {} }).blocks[bk] = true; if (firstTry) d.firstTry++; });
   addXP(firstTry ? 10 : 5);
-  const allDone = requiredIdx(lesson).every(j => blockDone(state, course.id, `${key}#${j}`));
-  if (allDone && !lessonDone(state, course.id, key)) {
-    update(d => { d.courses[course.id].lessons[key] = true; });
-    addXP(25); emit({ type: 'confetti' });
-  }
+  if (requiredIdx(lesson).every(j => blockDone(state, course.id, `${key}#${j}`))) finishLesson(course.id, key);
 }
 
-export function markLesson(courseId: string, key: string) {
+/** Marca la lección como terminada, da +25 XP y confeti. Idempotente: devuelve false si ya estaba terminada. */
+export function finishLesson(courseId: string, key: string): boolean {
+  if (lessonDone(state, courseId, key)) return false;
   update(d => { (d.courses[courseId] ??= { blocks: {}, lessons: {} }).lessons[key] = true; });
-  checkBadges();
+  addXP(25); emit({ type: 'confetti' });
+  return true;
 }
 
 export function setCheck(course: Course, key: string, i: number, n: number, on: boolean) {
