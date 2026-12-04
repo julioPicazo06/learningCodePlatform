@@ -1,4 +1,4 @@
-export type Lang = 'swift' | 'kotlin' | 'ts' | 'tsx' | 'bash' | 'json' | 'yaml' | 'plain';
+export type Lang = 'swift' | 'kotlin' | 'rust' | 'ts' | 'tsx' | 'bash' | 'json' | 'yaml' | 'plain';
 
 export type Block =
   | { t: 'text'; h: string }

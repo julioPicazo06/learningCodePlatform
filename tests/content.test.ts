@@ -4,7 +4,7 @@ import { WIDGET_NAMES } from '../src/courses/widgetNames';
 import { REQUIRED } from '../src/types';
 import type { Block } from '../src/types';
 
-const LANGS = ['swift', 'kotlin', 'ts', 'tsx', 'bash', 'json', 'yaml', 'plain'];
+const LANGS = ['swift', 'kotlin', 'rust', 'ts', 'tsx', 'bash', 'json', 'yaml', 'plain'];
 const uniq = (a: string[]) => new Set(a).size === a.length;
 
 function checkBlock(b: Block, where: string, arch: Record<string, unknown>): string[] {
